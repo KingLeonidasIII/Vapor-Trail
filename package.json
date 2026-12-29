@@ -1,0 +1,20 @@
+{
+  "name": "dogfight",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite client --host",
+    "build": "tsc && vite build client --outDir ../dist --emptyOutDir",
+    "start": "tsx server/index.ts"
+  },
+  "dependencies": {
+    "three": "^0.170.0",
+    "tsx": "^4.19.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/three": "^0.170.0",
+    "typescript": "^5.6.0",
+    "vite": "^6.4.1"
+  }
+}
