@@ -36,7 +36,7 @@ export function createView(scene: THREE.Scene, camera: THREE.Camera, makeJet: (c
 
     const p = w.player;
     el('hud').textContent = `${info}\nHealth ${Math.max(0, p.hp)}   Missiles ${p.missiles}   Flares ${p.flares}\n` +
-      `Wave ${w.wave}   Score ${w.score}   Kills ${w.kills}   Deaths ${w.deaths}`;
+      (w.board || `Wave ${w.wave}   Score ${w.score}   Kills ${w.kills}   Deaths ${w.deaths}`);
     el('warn').textContent = p.hp <= 0 ? 'Shot down. Respawning…'
       : w.missiles.some(m => m.target === p) ? 'MISSILE! Drop flares'
       : w.enemies.some(e => e.lock > 1) ? 'Enemy locking on' : '';
