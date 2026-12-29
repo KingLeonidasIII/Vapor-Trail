@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Fighter, Shot, World } from '../../shared/combat';
+import { drawHud } from './hud';
 
 export function createView(scene: THREE.Scene, camera: THREE.Camera, makeJet: (c: string) => THREE.Group) {
   const el = (id: string) => document.getElementById(id)!;
@@ -35,8 +36,7 @@ export function createView(scene: THREE.Scene, camera: THREE.Camera, makeJet: (c
     put(bullets, w.bullets); put(missiles, w.missiles); put(flares, w.flares);
 
     const p = w.player;
-    el('hud').textContent = `${info}\nHealth ${Math.max(0, p.hp)}   Missiles ${p.missiles}   Flares ${p.flares}\n` +
-      (w.board || `Wave ${w.wave}   Score ${w.score}   Kills ${w.kills}   Deaths ${w.deaths}`);
+    drawHud(w, info);
     el('warn').textContent = p.hp <= 0 ? 'Shot down. Respawning…'
       : w.missiles.some(m => m.target === p) ? 'MISSILE! Drop flares'
       : w.enemies.some(e => e.lock > 1) ? 'Enemy locking on' : '';
@@ -50,13 +50,19 @@ export function createView(scene: THREE.Scene, camera: THREE.Camera, makeJet: (c
 
     // Radar: your nose is up.
     g.clearRect(0, 0, 140, 140);
+    g.strokeStyle = '#9fe8ff55';
+    g.beginPath();
+    for (const r of [33, 65]) { g.moveTo(70 + r, 70); g.arc(70, 70, r, 0, Math.PI * 2); }
+    g.moveTo(70, 70); g.lineTo(24, 24); g.moveTo(70, 70); g.lineTo(116, 24);
+    g.stroke();
     const dot = (x: number, z: number, color: string) => {
       const dx = x - p.jet.x, dz = z - p.jet.z, c = Math.cos(p.jet.heading), s = Math.sin(p.jet.heading);
       let rx = (dx * c - dz * s) / 25, ry = (dx * s + dz * c) / 25;
       const k = Math.max(1, Math.hypot(rx, ry) / 65);
       g.fillStyle = color; g.fillRect(70 + rx / k - 3, 70 + ry / k - 3, 6, 6);
     };
-    dot(p.jet.x, p.jet.z, '#fff');
+    g.fillStyle = '#fff';
+    g.beginPath(); g.moveTo(70, 62); g.lineTo(76, 76); g.lineTo(64, 76); g.fill();
     for (const e of w.enemies) dot(e.jet.x, e.jet.z, '#f55');
     for (const m of w.missiles) dot(m.x, m.z, '#fd0');
   };
