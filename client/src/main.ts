@@ -36,7 +36,13 @@ for (let i = 0; i < 80; i++) {
 }
 scene.add(hills);
 
+// Build each jet once, then clone it so copies share geometry.
+const hangar = new Map<string, THREE.Group>();
 function makeJet(color: string) {
+  if (!hangar.has(color)) hangar.set(color, buildJet(color));
+  return hangar.get(color)!.clone();
+}
+function buildJet(color: string) {
   const g = new THREE.Group();
   const add = (geo: THREE.BufferGeometry, c: string, y: number, z: number) => {
     const m = new THREE.Mesh(geo, flat(c));
@@ -97,6 +103,8 @@ renderer.setAnimationLoop(now => {
   if (++frames && now - since > 500) {
     fps = Math.round(frames * 1000 / (now - since));
     frames = 0; since = now;
+    // Trade a little sharpness for speed if the iPad is struggling.
+    if (now > 5000 && fps < 45 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); resize(); }
   }
   view(active, net.online ? net.t() : t, `${Math.round(jet.speed * 3.6)} km/h   Altitude ${Math.round(jet.y)} m   ${fps} fps`);
   renderer.render(scene, camera);
