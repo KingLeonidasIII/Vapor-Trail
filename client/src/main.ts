@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { newWorld, stepWorld } from '../../shared/combat';
 import { createView } from './view';
 import { createNet } from './net';
+import { isHome } from './hud';
 import { readControls } from './input';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -80,6 +81,7 @@ renderer.setAnimationLoop(now => {
   last = now;
   acc += dt;
   const controls = readControls(dt);
+  if (isHome()) acc = 0; // the AI battle waits on the home screen
   while (acc >= STEP) { if (net.online) net.step(controls, STEP); else stepWorld(world, controls, STEP); acc -= STEP; }
   const active = net.online ? net.world : world;
   const { jet, prev } = active.player;
