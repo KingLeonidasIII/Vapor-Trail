@@ -30,6 +30,11 @@
   #fire { right: 130px; bottom: 40px; width: 110px; height: 110px; }
   #msl { right: 250px; bottom: 40px; }
   #flr { right: 140px; bottom: 170px; }
+  #menu { position: fixed; top: 12px; left: 12px; display: flex; gap: 8px; z-index: 2; }
+  #menu div { padding: 12px 16px; border: 2px solid #fff8; border-radius: 10px; background: #123a5ccc; font-size: 16px; }
+  #menu [hidden] { display: none; }
+  #hud { top: 70px; }
+  #warn { top: 190px; }
 </style>
 </head>
 <body>
@@ -38,6 +43,7 @@
   <div id="knob" class="ring"></div>
   <div id="throttle"><div id="fill"></div></div>
   <div id="hud"></div>
+  <div id="menu"><div id="quick">Quick match</div><div id="room">Room code</div><div id="leave" hidden>Leave</div></div>
   <div id="warn"></div>
   <div id="mark"></div>
   <canvas id="radar" width="140" height="140"></canvas>
