@@ -22,6 +22,14 @@
   #rotate { display: none; position: fixed; inset: 0; background: #16324a; z-index: 9;
     place-items: center; }
   @media (orientation: portrait) and (pointer: coarse) { #rotate { display: grid; } }
+  #hud { white-space: pre; font-size: 17px; }
+  #warn { position: fixed; top: 100px; width: 100%; text-align: center; color: #ffd000; pointer-events: none; }
+  #radar { position: fixed; top: 16px; right: calc(16px + env(safe-area-inset-right)); background: #0006; border-radius: 50%; pointer-events: none; }
+  #mark { position: fixed; width: 40px; height: 40px; border: 2px solid; transform: translate(-50%,-50%); pointer-events: none; display: none; }
+  .btn { position: fixed; width: 88px; height: 88px; border-radius: 50%; border: 3px solid #fff8; background: #0005; display: grid; place-items: center; }
+  #fire { right: 130px; bottom: 40px; width: 110px; height: 110px; }
+  #msl { right: 250px; bottom: 40px; }
+  #flr { right: 140px; bottom: 170px; }
 </style>
 </head>
 <body>
@@ -30,6 +38,12 @@
   <div id="knob" class="ring"></div>
   <div id="throttle"><div id="fill"></div></div>
   <div id="hud"></div>
+  <div id="warn"></div>
+  <div id="mark"></div>
+  <canvas id="radar" width="140" height="140"></canvas>
+  <div id="fire" class="btn">Fire</div>
+  <div id="msl" class="btn">Missile</div>
+  <div id="flr" class="btn">Flare</div>
   <div id="rotate">Turn your iPad sideways to fly</div>
   <script type="module" src="./src/main.ts"></script>
 </body>
