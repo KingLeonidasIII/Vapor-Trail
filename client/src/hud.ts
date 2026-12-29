@@ -4,14 +4,14 @@ import type { World } from '../../shared/combat';
 const css = document.createElement('style');
 css.textContent = `
 #hud { display: none; }
+html { background: #0b1c2c; }
+body > canvas:not(#radar) { position: fixed; top: 0; left: 0; width: 100% !important; height: 100% !important; }
+@media (display-mode: standalone) { body > canvas:not(#radar) { height: 100vh !important; } }
 #ui, #home { position: fixed; inset: 0; color: #e8f8ff; }
 #ui { pointer-events: none; }
 .box { position: absolute; background: #06223899; border: 1px solid #9fe8ff66; border-radius: 8px; padding: 6px 14px; text-align: center; }
 #status { top: 12px; left: 50%; transform: translateX(-50%); white-space: pre; font-size: 15px; }
-#spd { top: 44%; right: calc(50% + 150px); min-width: 80px; }
-#alt { top: 44%; left: calc(50% + 150px); min-width: 80px; }
-.box b { display: block; font-size: 30px; font-variant-numeric: tabular-nums; }
-.box small { font-size: 12px; opacity: .8; }
+#data { font-size: 17px; font-variant-numeric: tabular-nums; }
 #cross { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -18px; border: 2px solid #9fe8ffaa; border-radius: 50%; }
 #cross::after { content: ''; position: absolute; left: 15px; top: 15px; width: 4px; height: 4px; background: #9fe8ff; }
 #ship { bottom: 16px; left: 50%; transform: translateX(-50%); width: 240px; }
@@ -40,10 +40,8 @@ document.head.append(css);
 const layer = document.createElement('div');
 layer.id = 'ui';
 layer.innerHTML = `<div id="status" class="box"></div>
-<div id="spd" class="box"><b></b><small>km/h</small></div>
-<div id="alt" class="box"><b></b><small>altitude, m</small></div>
 <div id="cross"></div>
-<div id="ship" class="box"><span></span><div id="bar"><div id="hp"></div></div><div id="ammo"></div></div>
+<div id="ship" class="box"><div id="data"></div><span></span><div id="bar"><div id="hp"></div></div><div id="ammo"></div></div>
 <div id="fps"></div>`;
 const home = document.createElement('div');
 home.id = 'home';
@@ -78,9 +76,8 @@ const set = (node: Element, value: string) => { if (node.textContent !== value) 
 export function drawHud(w: World, info: string) {
   const p = w.player, hp = Math.max(0, p.hp);
   set(el('status'), w.board || `Wave ${w.wave}    Score ${w.score}    Kills ${w.kills}    Deaths ${w.deaths}`);
-  set(el('spd').firstElementChild!, `${Math.round(p.jet.speed * 3.6)}`);
-  set(el('alt').firstElementChild!, `${Math.round(p.jet.y)}`);
-  set(el('ship').firstElementChild!, `Health ${hp}`);
+  set(el('data'), `${Math.round(p.jet.speed * 3.6)} km/h    ${Math.round(p.jet.y)} m`);
+  set(el('ship').querySelector('span')!, `Health ${hp}`);
   el('hp').style.width = `${hp}%`;
   el('hp').style.background = hp > 35 ? '#5fe0b0' : '#ff6b6b';
   set(el('ammo'), `Missiles ${p.missiles}    Flares ${p.flares}`);
