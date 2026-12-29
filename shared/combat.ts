@@ -9,15 +9,15 @@ export interface Fighter {
 }
 export interface Shot extends V { v: V; life: number; mine: boolean; target?: Fighter | Shot }
 
-const add = (a: V, b: V, s = 1): V => ({ x: a.x + b.x * s, y: a.y + b.y * s, z: a.z + b.z * s });
-const len = (a: V) => Math.hypot(a.x, a.y, a.z) || 1;
-const unit = (a: V) => add({ x: 0, y: 0, z: 0 }, a, 1 / len(a));
+export const add = (a: V, b: V, s = 1): V => ({ x: a.x + b.x * s, y: a.y + b.y * s, z: a.z + b.z * s });
+export const len = (a: V) => Math.hypot(a.x, a.y, a.z) || 1;
+export const unit = (a: V) => add({ x: 0, y: 0, z: 0 }, a, 1 / len(a));
 export const forward = (j: Jet): V => ({
   x: -Math.sin(j.heading) * Math.cos(j.pitch), y: Math.sin(j.pitch),
   z: -Math.cos(j.heading) * Math.cos(j.pitch),
 });
 // How far away b is, and how closely a's nose points at it (1 = dead ahead).
-function aim(a: Jet, b: V) {
+export function aim(a: Jet, b: V) {
   const d = add(b, a, -1), f = forward(a), dist = len(d);
   return { dist, dot: (d.x * f.x + d.y * f.y + d.z * f.z) / dist };
 }
@@ -27,7 +27,7 @@ const fighter = (jet: Jet, hp: number): Fighter =>
 export const newWorld = () => ({
   player: fighter(newJet(), 100), enemies: [] as Fighter[],
   bullets: [] as Shot[], missiles: [] as Shot[], flares: [] as Shot[],
-  wave: 0, score: 0, kills: 0, deaths: 0, respawn: 0, pause: 2,
+  board: '', wave: 0, score: 0, kills: 0, deaths: 0, respawn: 0, pause: 2,
   target: undefined as Fighter | undefined,
 });
 export type World = ReturnType<typeof newWorld>;
