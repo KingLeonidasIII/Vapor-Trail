@@ -29,7 +29,7 @@ interface Room { match: Match; open: boolean; clients: Map<WebSocket, Pilot>; ne
 const rooms = new Map<string, Room>();
 const newCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random() * 24 | 0]).join('');
 
-function join(ws: WebSocket, wanted: string) {
+function joinRoom(ws: WebSocket, wanted: string) {
   let code = wanted;
   if (wanted === 'QUICK')
     code = [...rooms].find(([, r]) => r.open && r.clients.size < 8)?.[0] ?? newCode();
@@ -54,7 +54,7 @@ new WebSocketServer({ server, path: '/ws', maxPayload: 512 }).on('connection', w
       const msg = JSON.parse(String(data));
       if (msg.t === 'join' && !joined) {
         joined = true;
-        join(ws, String(msg.code).toUpperCase());
+        joinRoom(ws, String(msg.code).toUpperCase());
         for (const r of rooms.values()) pilot ??= r.clients.get(ws);
       } else if (msg.t === 'in' && pilot && pilot.queue.length < 10) {
         const [pitch, roll, throttle, bits] = (msg.c as unknown[]).map(n => Number(n) || 0);
