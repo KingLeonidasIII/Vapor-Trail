@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { newWorld, stepWorld } from '../../shared/combat';
 import { createView } from './view';
 import { createNet } from './net';
+import { addScenery, makeJet } from './scenery';
 import { isHome } from './hud';
 import { readControls } from './input';
 
@@ -17,56 +18,18 @@ const sun = new THREE.DirectionalLight('#fff2d0', 2);
 sun.position.set(1, 2, 1);
 scene.add(sun, new THREE.HemisphereLight('#cfe8ff', '#3a5a3a', 1.2));
 
-const flat = (color: string) => new THREE.MeshLambertMaterial({ color, flatShading: true });
-
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000), flat('#4d7350'));
-ground.rotation.x = -Math.PI / 2;
-const grid = new THREE.GridHelper(8000, 80, '#6c936c', '#6c936c');
-grid.position.y = 0.5;
-scene.add(ground, grid);
-
-// One instanced draw call for all mountains.
-const hills = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 6), flat('#6f6a5c'), 80);
-const dummy = new THREE.Object3D();
-for (let i = 0; i < 80; i++) {
-  const a = i * 2.4, r = 400 + (i * 397) % 2800, h = 60 + (i * 53) % 190;
-  dummy.position.set(Math.cos(a) * r, h / 2, Math.sin(a) * r);
-  dummy.scale.set(h, h, h);
-  dummy.updateMatrix();
-  hills.setMatrixAt(i, dummy.matrix);
-}
-scene.add(hills);
-
-// Build each jet once, then clone it so copies share geometry.
-const hangar = new Map<string, THREE.Group>();
-function makeJet(color: string) {
-  if (!hangar.has(color)) hangar.set(color, buildJet(color));
-  return hangar.get(color)!.clone();
-}
-function buildJet(color: string) {
-  const g = new THREE.Group();
-  const add = (geo: THREE.BufferGeometry, c: string, y: number, z: number) => {
-    const m = new THREE.Mesh(geo, flat(c));
-    m.position.set(0, y, z);
-    g.add(m);
-  };
-  add(new THREE.ConeGeometry(1, 5, 6).rotateX(-Math.PI / 2), color, 0, -4);
-  add(new THREE.CylinderGeometry(1, 0.8, 6, 6).rotateX(Math.PI / 2), color, 0, 1.5);
-  add(new THREE.BoxGeometry(11, 0.2, 2), color, 0, 1.5);
-  add(new THREE.BoxGeometry(5, 0.2, 1.2), color, 0, 4);
-  add(new THREE.BoxGeometry(0.2, 2.2, 1.4), '#ffb000', 1.4, 4);
-  add(new THREE.SphereGeometry(0.7, 6, 4), '#18344a', 0.8, -1.5);
-  g.rotation.order = 'YXZ';
-  return g;
-}
+addScenery(scene);
 const model = makeJet('#c9d1d8');
 scene.add(model);
 
 function resize() {
-  renderer.setSize(innerWidth, innerHeight);
-  camera.aspect = innerWidth / innerHeight;
+  const { clientWidth: w, clientHeight: h } = renderer.domElement;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
+// iPadOS can report the old size just after rotating, so measure again.
+addEventListener('orientationchange', () => setTimeout(resize, 400));
 addEventListener('resize', resize);
 resize();
 
@@ -98,9 +61,13 @@ renderer.setAnimationLoop(now => {
   const fz = -Math.cos(heading) * Math.cos(pitch);
   want.set(model.position.x - fx * 28, model.position.y - fy * 28 + 8, model.position.z - fz * 28);
   want.y = Math.max(3, want.y);
-  camera.position.lerp(want, 1 - Math.exp(-12 * dt));
+  camera.position.lerp(want, 1 - Math.exp(-9 * dt));
   look.set(fx, fy, fz).multiplyScalar(30).add(model.position);
   camera.lookAt(look);
+  camera.rotateZ(-mix('bank') * 0.35); // lean into turns
+  camera.fov = 66 + (jet.speed - 70) * 0.08;
+  camera.updateProjectionMatrix();
+  model.getObjectByName('flame')!.scale.z = 0.25 + controls.throttle * (0.9 + Math.random() * 0.2);
 
   if (++frames && now - since > 500) {
     fps = Math.round(frames * 1000 / (now - since));
