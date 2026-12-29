@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Dogfight</title>
+<style>
+  html, body { margin: 0; position: fixed; inset: 0; overflow: hidden; }
+  * { touch-action: none; user-select: none; -webkit-user-select: none;
+      -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  body { font: 600 20px system-ui, sans-serif; color: #fff; text-shadow: 0 1px 3px #000; }
+  canvas { display: block; }
+  #stickZone { position: fixed; left: 0; top: 0; width: 50%; height: 100%; }
+  .ring { position: fixed; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+  #base { width: 130px; height: 130px; border: 3px solid #fff8; }
+  #knob { width: 56px; height: 56px; background: #ffb000cc; }
+  #throttle { position: fixed; right: calc(30px + env(safe-area-inset-right)); bottom: 40px;
+    width: 70px; height: 45%; border: 3px solid #fff8; border-radius: 14px; overflow: hidden; }
+  #fill { position: absolute; bottom: 0; width: 100%; background: #ffb000aa; }
+  #hud { position: fixed; top: 16px; width: 100%; text-align: center; pointer-events: none; }
+  #rotate { display: none; position: fixed; inset: 0; background: #16324a; z-index: 9;
+    place-items: center; }
+  @media (orientation: portrait) and (pointer: coarse) { #rotate { display: grid; } }
+</style>
+</head>
+<body>
+  <div id="stickZone"></div>
+  <div id="base" class="ring"></div>
+  <div id="knob" class="ring"></div>
+  <div id="throttle"><div id="fill"></div></div>
+  <div id="hud"></div>
+  <div id="rotate">Turn your iPad sideways to fly</div>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
