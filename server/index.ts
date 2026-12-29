@@ -16,7 +16,7 @@ const server = createServer(async (req, res) => {
     const file = join(root, path === '/' ? 'index.html' : path);
     if (!file.startsWith(root + sep)) throw new Error('outside root');
     const body = await readFile(file);
-    res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' });
+    res.writeHead(200, { 'X-Game': '1', 'Cache-Control': 'no-cache', 'Content-Type': types[extname(file)] ?? 'application/octet-stream' });
     res.end(body);
   } catch {
     res.writeHead(404).end('Not found');
