@@ -1,6 +1,7 @@
 // Connection, client-side prediction and interpolation.
 import { newWorld, type Fighter, type Input, type Shot } from '../../shared/combat';
 import { step, type Jet } from '../../shared/flight';
+import { cancelWake, whenAwake } from './wake';
 
 export function createNet() {
   const world = newWorld(), others = new Map<number, Fighter>();
@@ -64,11 +65,15 @@ export function createNet() {
   }
 
   function connect(wanted: string) {
-    const socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
-    ws = socket;
+    ws = undefined;
     ui('quick').hidden = ui('room').hidden = true;
     ui('leave').hidden = false;
     ui('leave').textContent = 'Connecting… tap to cancel';
+    whenAwake(() => open(wanted));
+  }
+  function open(wanted: string) {
+    const socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+    ws = socket;
     socket.onopen = () => socket.send(JSON.stringify({ t: 'join', code: wanted }));
     socket.onmessage = e => {
       const d = JSON.parse(e.data);
@@ -84,6 +89,7 @@ export function createNet() {
     };
   }
   function leave() {
+    cancelWake();
     const old = ws; ws = undefined; old?.close();
     net.online = false; code = '';
     ui('quick').hidden = ui('room').hidden = false;
