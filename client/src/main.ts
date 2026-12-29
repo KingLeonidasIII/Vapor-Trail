@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { newJet, step } from '../../shared/flight';
+import { newWorld, stepWorld } from '../../shared/combat';
+import { createView } from './view';
 import { readControls } from './input';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -61,9 +62,9 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
-const hud = document.getElementById('hud')!;
+const view = createView(scene, camera, makeJet);
 const STEP = 1 / 60;
-let jet = newJet(), prev = jet;
+const world = newWorld();
 let last = performance.now(), acc = 0, frames = 0, since = last, fps = 0;
 const want = new THREE.Vector3(), look = new THREE.Vector3();
 
@@ -72,7 +73,8 @@ renderer.setAnimationLoop(now => {
   last = now;
   acc += dt;
   const controls = readControls(dt);
-  while (acc >= STEP) { prev = jet; jet = step(jet, controls, STEP); acc -= STEP; }
+  while (acc >= STEP) { stepWorld(world, controls, STEP); acc -= STEP; }
+  const { jet, prev } = world.player;
 
   // Interpolate between fixed steps for smooth motion.
   const t = acc / STEP;
@@ -94,7 +96,6 @@ renderer.setAnimationLoop(now => {
     fps = Math.round(frames * 1000 / (now - since));
     frames = 0; since = now;
   }
-  hud.textContent =
-    `${Math.round(jet.speed * 3.6)} km/h    Altitude ${Math.round(jet.y)} m    ${fps} fps`;
+  view(world, t, `${Math.round(jet.speed * 3.6)} km/h   Altitude ${Math.round(jet.y)} m   ${fps} fps`);
   renderer.render(scene, camera);
 });
