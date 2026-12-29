@@ -24,8 +24,21 @@ export function createView(scene: THREE.Scene, camera: THREE.Camera, makeJet: (c
     m.instanceMatrix.needsUpdate = true;
   };
 
+  const blasts: { mesh: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>; at: number }[] = [];
+  const ball = new THREE.SphereGeometry(1, 10, 8);
+  const explode = (at: THREE.Vector3) => {
+    const mesh = new THREE.Mesh(ball, new THREE.MeshBasicMaterial({ color: '#ff9a3c', transparent: true, depthWrite: false }));
+    mesh.position.copy(at); scene.add(mesh);
+    blasts.push({ mesh, at: performance.now() });
+  };
+
   return (w: World, t: number, info: string) => {
-    for (const [f, m] of models) if (!w.enemies.includes(f)) { scene.remove(m); models.delete(f); }
+    for (let i = blasts.length - 1; i >= 0; i--) {
+      const { mesh, at } = blasts[i], age = (performance.now() - at) / 700;
+      mesh.scale.setScalar(4 + age * 26); mesh.material.opacity = Math.max(0, 1 - age);
+      if (age >= 1) { scene.remove(mesh); mesh.material.dispose(); blasts.splice(i, 1); }
+    }
+    for (const [f, m] of models) if (!w.enemies.includes(f)) { if (f.hp <= 0) explode(m.position); scene.remove(m); models.delete(f); }
     for (const e of w.enemies) {
       let m = models.get(e);
       if (!m) { m = makeJet('#b5473c'); models.set(e, m); scene.add(m); }
