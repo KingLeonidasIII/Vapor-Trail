@@ -1,3 +1,5 @@
+import { height } from './terrain';
+
 // Pure flight model, so the server can reuse it in stage 3.
 export interface Controls { pitch: number; roll: number; throttle: number }
 export interface Jet {
@@ -12,21 +14,25 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 export function step(j: Jet, c: Controls, dt: number): Jet {
   const n = { ...j };
-  n.bank += (c.roll * 1.3 - n.bank) * Math.min(1, 5 * dt);
-  n.pitch += c.pitch * 1.4 * dt;
-  if (Math.abs(c.pitch) < 0.05) n.pitch *= 1 - 0.6 * dt; // gentle auto-level
+  // Controls turn mushy when slow, and hard manoeuvres cost speed.
+  const grip = clamp((n.speed - 40) / 110, 0.4, 1);
+  n.bank += (c.roll * 1.35 - n.bank) * Math.min(1, 3.5 * dt);
+  n.pitch += c.pitch * 1.3 * grip * dt;
+  if (Math.abs(c.pitch) < 0.05) n.pitch *= 1 - 0.4 * dt; // gentle auto-level
   n.pitch = clamp(n.pitch, -1.25, 1.25);
-  n.heading -= Math.sin(n.bank) * 1.2 * dt;
+  n.heading -= Math.sin(n.bank) * 1.15 * grip * dt;
 
   const target = 70 + c.throttle * 180;
-  n.speed += ((target - n.speed) * 0.8 - Math.sin(n.pitch) * 40) * dt;
+  const drag = Math.abs(Math.sin(n.bank)) * 10 + Math.abs(c.pitch) * 12;
+  n.speed += ((target - n.speed) * 0.5 - Math.sin(n.pitch) * 30 - drag) * dt;
 
   const flat = Math.cos(n.pitch) * n.speed * dt;
   n.x -= Math.sin(n.heading) * flat;
   n.z -= Math.cos(n.heading) * flat;
   n.y += Math.sin(n.pitch) * n.speed * dt;
 
-  if (n.y < 8) { n.y = 8; n.pitch = Math.max(n.pitch, 0.25); }
+  const floor = height(n.x, n.z) + 8;
+  if (n.y < floor) { n.y = floor; n.pitch = Math.max(n.pitch, 0.35); }
   if (n.y > 1500) n.pitch = Math.min(n.pitch, -0.1);
 
   if (Math.hypot(n.x, n.z) > 3000) { // steer back into the arena
